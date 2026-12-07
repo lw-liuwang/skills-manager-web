@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "name": "GitHub contribution",
+      "instructions": "Complete the agreed contribution. Use only applicable steps and existing publication permission. Reuse completed checks when their inputs are unchanged.",
+      "steps": [
+        { "skill": "github-dev", "note": "Read repository rules and give the applicable collaboration profile." },
+        { "skill": "github-code", "note": "For a code task, make the change and record its behavior checks." },
+        { "skill": "github-code-cleanliness", "note": "Use a completed examination of unchanged code. Otherwise, examine the changed code and give findings within task scope." },
+        { "skill": "github-pr", "note": "If the task includes a PR, write the first draft from the final changes and test results." },
+        { "skill": "polish-pr", "note": "Use a completed final edit of this draft. Otherwise, make a separate final edit after the first draft exists." },
+        { "skill": "git-commit", "note": "If commit text is part of the task, write the message from the selected changes. Use existing publication permission." }
+      ]
+    },
+    {
+      "name": "Document quality",
+      "instructions": "First examine the document with script checks and contextual STE analysis. Edit only when the task includes editing permission.",
+      "steps": [
+        { "skill": "doc-ci", "note": "Do the script checks, read the original text and dictionary, and give findings with source locations." },
+        { "skill": "github-plain-writing", "note": "Use the findings to edit the prose when authorized. Keep technical facts and conditions. After edits, repeat the affected document checks." }
+      ]
+    }
+  ]
+}

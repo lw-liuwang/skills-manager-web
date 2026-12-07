@@ -74,6 +74,15 @@ export async function createApp(options) {
         json(response, 200, await manager.snapshot());
         return;
       }
+      if (path === '/api/groups/export' && method === 'GET') {
+        json(response, 200, manager.exportGroups());
+        return;
+      }
+      const groupRoute = path.match(/^\/api\/groups\/([^/]+)(?:\/(deploy|undeploy|export))?$/);
+      if (groupRoute && method === 'GET' && groupRoute[2] === 'export') {
+        json(response, 200, manager.exportGroups(groupRoute[1]));
+        return;
+      }
       const agentDoc = path.match(/^\/api\/agents\/([^/]+)\/document$/);
       if (agentDoc && method === 'GET') {
         json(response, 200, await manager.agentDocument(agentDoc[1], text(url.searchParams.get('path'), '技能路径')));
@@ -84,8 +93,27 @@ export async function createApp(options) {
         json(response, 200, await manager.skillDocument(skillRoute[1]));
         return;
       }
-      if (method !== 'POST' && method !== 'DELETE') throw new AppError('找不到这个接口。', 404);
+      if (!['POST', 'PUT', 'DELETE'].includes(method)) throw new AppError('找不到这个接口。', 404);
       const input = await body(request);
+      if (path === '/api/groups' && method === 'POST') {
+        json(response, 201, await manager.createGroup(input));
+        return;
+      }
+      if (path === '/api/groups/import' && method === 'POST') {
+        json(response, 201, await manager.importGroups(input));
+        return;
+      }
+      if (groupRoute) {
+        const [, id, action] = groupRoute;
+        if (method === 'PUT' && !action) json(response, 200, await manager.updateGroup(id, input));
+        else if (method === 'DELETE' && !action) {
+          await manager.removeGroup(id);
+          json(response, 200, { ok: true });
+        } else if (method === 'POST' && ['deploy', 'undeploy'].includes(action)) {
+          json(response, 200, await manager.deployGroup(id, text(input.agentId, 'Agent', 100), action === 'undeploy'));
+        } else throw new AppError('找不到这个接口。', 404);
+        return;
+      }
       if (path === '/api/preview' && method === 'POST') {
         json(response, 200, await manager.preview(text(input.kind, '来源类型', 10), text(input.reference, '来源地址')));
         return;

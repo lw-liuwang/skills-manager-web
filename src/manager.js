@@ -115,6 +115,7 @@ export class SkillManager {
     this.tempDir = resolve(tempDir);
     this.stateFile = join(this.dataDir, 'library.json');
     this.skills = [];
+    this.groups = [];
     this.previews = new Map();
     this.queue = Promise.resolve();
     this.agents = AGENTS.map(([id, name, path, icon]) => ({ id, name, path: join(this.homeDir, path), icon }));
@@ -125,8 +126,9 @@ export class SkillManager {
     await fs.mkdir(this.tempDir, { recursive: true });
     if (await stat(this.stateFile)) {
       const state = JSON.parse(await fs.readFile(this.stateFile, 'utf8'));
-      if (state.version !== 1 || !Array.isArray(state.skills)) throw new Error('Unsupported library metadata');
+      if (state.version !== 1 || !Array.isArray(state.skills) || (state.groups !== undefined && !Array.isArray(state.groups))) throw new Error('Unsupported library metadata');
       this.skills = state.skills;
+      this.groups = state.groups || [];
     }
   }
 
@@ -136,12 +138,13 @@ export class SkillManager {
     return result;
   }
 
-  async save(skills) {
+  async save(skills, groups = this.groups) {
     const temporary = `${this.stateFile}.${randomUUID()}`;
     try {
-      await fs.writeFile(temporary, JSON.stringify({ version: 1, skills }, null, 2) + '\n', { mode: 0o600 });
+      await fs.writeFile(temporary, JSON.stringify({ version: 1, skills, groups }, null, 2) + '\n', { mode: 0o600 });
       await fs.rename(temporary, this.stateFile);
       this.skills = skills;
+      this.groups = groups;
     } finally { await fs.rm(temporary, { force: true }); }
   }
 
@@ -149,6 +152,121 @@ export class SkillManager {
     const skill = this.skills.find(item => item.id === id);
     if (!skill) throw new AppError('找不到这个技能，请刷新列表。', 404);
     return skill;
+  }
+
+  group(id) {
+    const group = this.groups.find(item => item.id === id);
+    if (!group) throw new AppError('找不到这个技能分组，请刷新列表。', 404);
+    return group;
+  }
+
+  groupValues(input, portable = false) {
+    if (!input || typeof input !== 'object' || typeof input.name !== 'string' || !input.name.trim() || input.name.length > 100) {
+      throw new AppError('分组名称必须为 1 至 100 个字符。');
+    }
+    const instructions = input.instructions ?? '';
+    if (typeof instructions !== 'string' || instructions.length > 10000) throw new AppError('协作说明不能超过 10000 个字符。');
+    if (!Array.isArray(input.steps) || input.steps.length > 100) throw new AppError('分组最多包含 100 个技能。');
+    const seen = new Set();
+    const steps = input.steps.map(step => {
+      if (!step || typeof step !== 'object') throw new AppError('分组步骤格式不正确。');
+      const skill = portable ? this.skills.find(item => item.slug === step.skill) : this.skills.find(item => item.id === step.skillId);
+      if (!skill) throw new AppError(`分组中的技能尚未导入：${portable && typeof step.skill === 'string' ? step.skill : '未知技能'}`);
+      if (seen.has(skill.id)) throw new AppError(`分组中不能重复加入 ${skill.name}。`);
+      seen.add(skill.id);
+      const note = step.note ?? '';
+      if (typeof note !== 'string' || note.length > 2000) throw new AppError('单步协作说明不能超过 2000 个字符。');
+      return { skillId: skill.id, note: note.trim() };
+    });
+    return { name: input.name.trim(), instructions: instructions.trim(), steps };
+  }
+
+  createGroup(input) {
+    return this.mutate(async () => {
+      const values = this.groupValues(input);
+      if (this.groups.some(group => group.name.toLowerCase() === values.name.toLowerCase())) throw new AppError('已有同名技能分组。', 409);
+      const now = new Date().toISOString();
+      const group = { id: randomUUID(), ...values, createdAt: now, updatedAt: now };
+      await this.save(this.skills, [...this.groups, group]);
+      return group;
+    });
+  }
+
+  updateGroup(id, input) {
+    return this.mutate(async () => {
+      const previous = this.group(id);
+      const values = this.groupValues(input);
+      if (this.groups.some(group => group.id !== id && group.name.toLowerCase() === values.name.toLowerCase())) throw new AppError('已有同名技能分组。', 409);
+      const updated = { ...previous, ...values, updatedAt: new Date().toISOString() };
+      await this.save(this.skills, this.groups.map(group => group.id === id ? updated : group));
+      return updated;
+    });
+  }
+
+  removeGroup(id) {
+    return this.mutate(async () => {
+      this.group(id);
+      await this.save(this.skills, this.groups.filter(group => group.id !== id));
+    });
+  }
+
+  exportGroups(id) {
+    const groups = id ? [this.group(id)] : this.groups;
+    return { version: 1, groups: groups.map(group => ({
+      name: group.name, instructions: group.instructions,
+      steps: group.steps.map(step => ({ skill: this.skill(step.skillId).slug, note: step.note })),
+    })) };
+  }
+
+  importGroups(input) {
+    return this.mutate(async () => {
+      if (!input || input.version !== 1 || !Array.isArray(input.groups) || !input.groups.length || input.groups.length > 100) {
+        throw new AppError('请选择 version 为 1、包含 1 至 100 个分组的 JSON 文件。');
+      }
+      const names = new Set(this.groups.map(group => group.name.toLowerCase()));
+      const now = new Date().toISOString();
+      const imported = input.groups.map(item => {
+        const values = this.groupValues(item, true);
+        if (names.has(values.name.toLowerCase())) throw new AppError(`已有同名分组：${values.name}`, 409);
+        names.add(values.name.toLowerCase());
+        return { id: randomUUID(), ...values, createdAt: now, updatedAt: now };
+      });
+      await this.save(this.skills, [...this.groups, ...imported]);
+      return imported;
+    });
+  }
+
+  deployGroup(id, agentId, remove = false) {
+    return this.mutate(async () => {
+      const group = this.group(id);
+      const agent = this.agent(agentId);
+      if (!group.steps.length) throw new AppError('请先把技能加入分组。');
+      const targets = [];
+      // Check the whole selection before any filesystem changes.
+      for (const step of group.steps) {
+        const skill = this.skill(step.skillId);
+        const path = join(agent.path, skill.slug);
+        const exists = await stat(path);
+        if (exists && !await this.ownsLink(path, skill)) throw new AppError(`${agent.name} 中的 ${skill.slug} 不属于本技能库，未更改。`, 409);
+        if (remove ? exists : !exists) targets.push({ path, skill });
+      }
+      const changed = [];
+      try {
+        if (!remove && targets.length) await fs.mkdir(agent.path, { recursive: true });
+        for (const target of targets) {
+          if (remove) await fs.unlink(target.path);
+          else await fs.symlink(this.centralPath(target.skill), target.path, 'dir');
+          changed.push(target);
+        }
+      } catch (error) {
+        for (const target of changed.reverse()) {
+          if (remove) await fs.symlink(this.centralPath(target.skill), target.path, 'dir');
+          else if (await this.ownsLink(target.path, target.skill)) await fs.unlink(target.path);
+        }
+        throw error;
+      }
+      return { changed: changed.length, total: group.steps.length };
+    });
   }
 
   agent(id) {
@@ -185,7 +303,7 @@ export class SkillManager {
       }
       skills.push({ ...skill, deployments, path: this.centralPath(skill) });
     }
-    return { skills, agents, dataDir: this.dataDir };
+    return { skills, groups: this.groups, agents, dataDir: this.dataDir };
   }
 
   async skillDocument(id) {
@@ -340,6 +458,8 @@ export class SkillManager {
   remove(id) {
     return this.mutate(async () => {
       const skill = this.skill(id);
+      const groups = this.groups.filter(group => group.steps.some(step => step.skillId === id));
+      if (groups.length) throw new AppError(`技能仍在分组「${groups.map(group => group.name).join('、')}」中，请先从分组移除。`, 409);
       for (const agent of this.agents) {
         if (await this.ownsLink(join(agent.path, skill.slug), skill)) throw new AppError('请先从所有 Agent 移除部署，再删除技能。', 409);
       }

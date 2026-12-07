@@ -250,3 +250,145 @@ test('serves the built UI with a fresh OpenUI style nonce and restricts asset pa
   assert.equal((await f.request('/src/server.js')).status, 404);
   assert.equal((await f.request('/package.json')).status, 404);
 });
+
+test('keeps legacy libraries readable and persists ordered groups across skill mutations', async t => {
+  const f = await fixture(t);
+  await fs.writeFile(join(f.dataDir, 'library.json'), JSON.stringify({ version: 1, skills: [] }));
+  const legacy = await createApp({ homeDir: f.homeDir, dataDir: f.dataDir });
+  assert.deepEqual((await legacy.manager.snapshot()).groups, []);
+  await legacy.manager.close();
+  const first = await f.importSkill(await writeSkill(join(f.root, 'first'), 'first'));
+  const second = await f.importSkill(await writeSkill(join(f.root, 'second'), 'second'));
+  const values = { name: 'Document quality', instructions: 'Inspect before editing.', steps: [{ skillId: second.id, note: 'Produce findings.' }, { skillId: first.id, note: 'Use the findings.' }] };
+  const created = await f.request('/api/groups', 'POST', values);
+  assert.equal(created.status, 201);
+  const id = created.data.id;
+  const unrelated = await f.importSkill(await writeSkill(join(f.root, 'third'), 'third'));
+  await f.request(`/api/skills/${first.id}/update`, 'POST');
+  await f.request(`/api/skills/${unrelated.id}`, 'DELETE');
+  assert.deepEqual((await f.request('/api/state')).data.groups[0].steps, values.steps);
+  const updated = await f.request(`/api/groups/${id}`, 'PUT', { ...values, name: 'Edited group', steps: [...values.steps].reverse() });
+  assert.equal(updated.status, 200);
+  const restarted = await createApp({ homeDir: f.homeDir, dataDir: f.dataDir });
+  const saved = (await restarted.manager.snapshot()).groups[0];
+  assert.equal(saved.name, 'Edited group');
+  assert.equal(saved.instructions, values.instructions);
+  assert.deepEqual(saved.steps, [...values.steps].reverse());
+  await restarted.manager.close();
+});
+
+test('shares skills between groups and prevents dangling references without removing deployment on group deletion', async t => {
+  const f = await fixture(t);
+  const skill = await f.importSkill(await writeSkill(join(f.root, 'source')));
+  const first = (await f.request('/api/groups', 'POST', { name: 'First', steps: [{ skillId: skill.id }] })).data;
+  const second = (await f.request('/api/groups', 'POST', { name: 'Second', steps: [{ skillId: skill.id }] })).data;
+  await f.request(`/api/skills/${skill.id}/deploy`, 'POST', { agentId: 'codex' });
+  assert.equal((await f.request(`/api/skills/${skill.id}`, 'DELETE')).status, 409);
+  assert.equal((await f.request(`/api/groups/${first.id}`, 'DELETE')).status, 200);
+  assert.ok((await fs.lstat(join(f.homeDir, '.codex/skills', skill.slug))).isSymbolicLink());
+  const snapshot = (await f.request('/api/state')).data;
+  assert.equal(snapshot.skills.length, 1);
+  assert.deepEqual(snapshot.groups.map(group => group.id), [second.id]);
+  assert.equal((await f.request(`/api/skills/${skill.id}`, 'DELETE')).status, 409);
+  await f.request(`/api/groups/${second.id}`, 'PUT', { name: 'Second', steps: [] });
+  await f.request(`/api/skills/${skill.id}/undeploy`, 'POST', { agentId: 'codex' });
+  assert.equal((await f.request(`/api/skills/${skill.id}`, 'DELETE')).status, 200);
+});
+
+test('exports portable ordered groups and imports them against different library IDs atomically', async t => {
+  const first = await fixture(t);
+  const second = await fixture(t);
+  const a = await first.importSkill(await writeSkill(join(first.root, 'one'), 'one'));
+  const b = await first.importSkill(await writeSkill(join(first.root, 'two'), 'two'));
+  const created = (await first.request('/api/groups', 'POST', { name: 'Review flow', instructions: 'Keep the handoff.', steps: [{ skillId: b.id, note: 'Read.' }, { skillId: a.id, note: 'Edit.' }] })).data;
+  const portable = (await first.request(`/api/groups/${created.id}/export`)).data;
+  assert.deepEqual(portable, { version: 1, groups: [{ name: 'Review flow', instructions: 'Keep the handoff.', steps: [{ skill: 'two', note: 'Read.' }, { skill: 'one', note: 'Edit.' }] }] });
+  assert.ok(!JSON.stringify(portable).includes(a.id));
+  const missing = await second.request('/api/groups/import', 'POST', portable);
+  assert.equal(missing.status, 400);
+  assert.deepEqual((await second.request('/api/state')).data.groups, []);
+  const importedA = await second.importSkill(await writeSkill(join(second.root, 'one'), 'one'));
+  const importedB = await second.importSkill(await writeSkill(join(second.root, 'two'), 'two'));
+  const result = await second.request('/api/groups/import', 'POST', portable);
+  assert.equal(result.status, 201);
+  assert.deepEqual(result.data[0].steps, [{ skillId: importedB.id, note: 'Read.' }, { skillId: importedA.id, note: 'Edit.' }]);
+  assert.equal((await second.request('/api/groups/import', 'POST', portable)).status, 409);
+  const invalidBatch = { version: 1, groups: [{ name: 'Valid', steps: [] }, { name: 'Invalid', steps: [{ skill: 'not-installed' }] }] };
+  assert.equal((await second.request('/api/groups/import', 'POST', invalidBatch)).status, 400);
+  assert.equal((await second.request('/api/state')).data.groups.length, 1);
+  assert.deepEqual((await second.request('/api/groups/export')).data, portable);
+});
+
+test('validates group names, references, duplicate members, notes and import versions', async t => {
+  const f = await fixture(t);
+  const skill = await f.importSkill(await writeSkill(join(f.root, 'source')));
+  for (const input of [{ name: '', steps: [] }, { name: 'Broken', steps: null }, { name: 'Broken', steps: [{ skillId: 'missing' }] },
+    { name: 'Broken', steps: [{ skillId: skill.id }, { skillId: skill.id }] }, { name: 'Broken', instructions: {}, steps: [] },
+    { name: 'Broken', steps: [{ skillId: skill.id, note: 1 }] }]) {
+    assert.equal((await f.request('/api/groups', 'POST', input)).status, 400);
+  }
+  const saved = await f.request('/api/groups', 'POST', { name: 'Name', steps: [] });
+  assert.equal(saved.status, 201);
+  assert.equal((await f.request('/api/groups', 'POST', { name: ' name ', steps: [] })).status, 409);
+  assert.equal((await f.request(`/api/groups/${saved.data.id}/deploy`, 'POST', { agentId: 'codex' })).status, 400);
+  assert.equal((await f.request('/api/groups/missing/export')).status, 404);
+  assert.equal((await f.request('/api/groups/missing', 'DELETE')).status, 404);
+  assert.equal((await f.request('/api/groups/import', 'POST', { version: 2, groups: [] })).status, 400);
+  assert.equal((await f.request('/api/state')).data.groups.length, 1);
+});
+
+test('preflights whole-group deployment and removal while preserving existing files and owned links', async t => {
+  const f = await fixture(t);
+  const one = await f.importSkill(await writeSkill(join(f.root, 'one'), 'one'));
+  const two = await f.importSkill(await writeSkill(join(f.root, 'two'), 'two'));
+  const group = (await f.request('/api/groups', 'POST', { name: 'Pair', steps: [{ skillId: one.id }, { skillId: two.id }] })).data;
+  const firstPath = join(f.homeDir, '.codex/skills', one.slug);
+  const secondPath = await writeSkill(join(f.homeDir, '.codex/skills', two.slug), 'existing', 'Keep this file.');
+  assert.equal((await f.request(`/api/groups/${group.id}/deploy`, 'POST', { agentId: 'codex' })).status, 409);
+  await assert.rejects(fs.lstat(firstPath), { code: 'ENOENT' });
+  await f.request(`/api/skills/${one.id}/deploy`, 'POST', { agentId: 'codex' });
+  assert.equal((await f.request(`/api/groups/${group.id}/undeploy`, 'POST', { agentId: 'codex' })).status, 409);
+  assert.ok((await fs.lstat(firstPath)).isSymbolicLink());
+  assert.match(await fs.readFile(join(secondPath, 'SKILL.md'), 'utf8'), /Keep this file/);
+  await fs.rm(secondPath, { recursive: true });
+  const deployed = await f.request(`/api/groups/${group.id}/deploy`, 'POST', { agentId: 'codex' });
+  assert.deepEqual(deployed.data, { changed: 1, total: 2 });
+  assert.deepEqual((await f.request(`/api/groups/${group.id}/deploy`, 'POST', { agentId: 'codex' })).data, { changed: 0, total: 2 });
+  assert.equal(await fs.realpath(secondPath), join(f.dataDir, 'skills', two.id));
+  assert.deepEqual((await f.request(`/api/groups/${group.id}/undeploy`, 'POST', { agentId: 'codex' })).data, { changed: 2, total: 2 });
+  assert.deepEqual((await f.request(`/api/groups/${group.id}/undeploy`, 'POST', { agentId: 'codex' })).data, { changed: 0, total: 2 });
+  assert.equal((await f.request('/api/state')).data.groups.length, 1);
+});
+
+test('rolls back new group links on a filesystem failure and leaves preexisting deployments in place', async t => {
+  const f = await fixture(t);
+  const skills = [];
+  for (const name of ['one', 'two', 'three']) skills.push(await f.importSkill(await writeSkill(join(f.root, name), name)));
+  const group = (await f.request('/api/groups', 'POST', { name: 'Trio', steps: skills.map(skill => ({ skillId: skill.id })) })).data;
+  await f.request(`/api/skills/${skills[0].id}/deploy`, 'POST', { agentId: 'codex' });
+  const symlink = fs.symlink.bind(fs);
+  let calls = 0;
+  t.mock.method(fs, 'symlink', async (...args) => {
+    if (++calls === 2) throw Object.assign(new Error('Injected filesystem failure'), { code: 'EACCES' });
+    return symlink(...args);
+  });
+  assert.equal((await f.request(`/api/groups/${group.id}/deploy`, 'POST', { agentId: 'codex' })).status, 403);
+  assert.equal(await fs.realpath(join(f.homeDir, '.codex/skills/one')), join(f.dataDir, 'skills', skills[0].id));
+  for (const name of ['two', 'three']) await assert.rejects(fs.lstat(join(f.homeDir, '.codex/skills', name)), { code: 'ENOENT' });
+});
+
+test('restores removed group links when batch removal fails', async t => {
+  const f = await fixture(t);
+  const one = await f.importSkill(await writeSkill(join(f.root, 'one'), 'one'));
+  const two = await f.importSkill(await writeSkill(join(f.root, 'two'), 'two'));
+  const group = (await f.request('/api/groups', 'POST', { name: 'Pair', steps: [{ skillId: one.id }, { skillId: two.id }] })).data;
+  await f.request(`/api/groups/${group.id}/deploy`, 'POST', { agentId: 'codex' });
+  const unlink = fs.unlink.bind(fs);
+  let calls = 0;
+  t.mock.method(fs, 'unlink', async (...args) => {
+    if (++calls === 2) throw Object.assign(new Error('Injected filesystem failure'), { code: 'EACCES' });
+    return unlink(...args);
+  });
+  assert.equal((await f.request(`/api/groups/${group.id}/undeploy`, 'POST', { agentId: 'codex' })).status, 403);
+  for (const skill of [one, two]) assert.equal(await fs.realpath(join(f.homeDir, '.codex/skills', skill.slug)), join(f.dataDir, 'skills', skill.id));
+});
