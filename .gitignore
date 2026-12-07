@@ -4,5 +4,4 @@ coverage/
 dist/
 __pycache__/
 *.pyc
-/skills/doc-ci/assets/dictionary.json
 /skills/git-dev/profiles/
