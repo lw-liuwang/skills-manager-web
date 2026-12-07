@@ -1,14 +1,14 @@
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppError, SkillManager } from './manager.js';
 
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
-const ASSETS = new Map([
-  ['/', ['index.html', 'text/html; charset=utf-8']],
-  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
-  ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-]);
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const ASSET_PATH = /^\/assets\/[\w.-]+\.(js|css|woff2?|ttf|svg|png)$/;
+const ASSET_TYPES = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 function text(value, name, max = 4096) {
   if (typeof value !== 'string' || !value.trim() || value.length > max || value.includes('\0')) {
@@ -46,7 +46,7 @@ export async function createApp(options) {
   const server = createServer(async (request, response) => {
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'no-referrer');
-    response.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    response.setHeader('Content-Security-Policy', CSP);
     try {
       const port = server.address().port;
       const host = request.headers.host;
@@ -55,10 +55,19 @@ export async function createApp(options) {
       const url = new URL(request.url, `http://${host}`);
       const path = url.pathname;
       const method = request.method;
-      if (method === 'GET' && ASSETS.has(path)) {
-        const [file, type] = ASSETS.get(path);
-        response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-        response.end(await readFile(`${PUBLIC}${file}`));
+      if (method === 'GET' && (path === '/' || ASSET_PATH.test(path))) {
+        if (path === '/') {
+          const nonce = randomBytes(18).toString('base64');
+          const html = await readFile(`${DIST}index.html`, 'utf8');
+          // OpenUI uses this nonce for its component and theme style tags.
+          response.setHeader('Content-Security-Policy', CSP.replace("style-src 'self'", `style-src 'self' 'nonce-${nonce}'`));
+          response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          response.end(html.replace('__STYLE_NONCE__', nonce));
+        } else {
+          const asset = await readFile(`${DIST}${path.slice(1)}`);
+          response.writeHead(200, { 'Content-Type': ASSET_TYPES[extname(path)], 'Cache-Control': 'public, max-age=31536000, immutable' });
+          response.end(asset);
+        }
         return;
       }
       if (path === '/api/state' && method === 'GET') {

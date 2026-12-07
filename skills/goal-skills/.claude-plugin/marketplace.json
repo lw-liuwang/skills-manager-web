@@ -1,0 +1,35 @@
+{
+  "name": "goal-skills",
+  "id": "goal-skills",
+  "owner": {
+    "name": "DOIT-Ben"
+  },
+  "metadata": {
+    "description": "Write a reusable AI agent goal prompt with task limits and observable completion conditions.",
+    "version": "1.1.1"
+  },
+  "plugins": [
+    {
+      "name": "goal-skills",
+      "source": "./",
+      "description": "Write a reusable AI agent goal prompt with task limits and observable completion conditions.",
+      "version": "1.1.1",
+      "author": {
+        "name": "DOIT-Ben"
+      },
+      "keywords": [
+        "goal",
+        "agent-goal",
+        "ai-agent",
+        "codex-goal",
+        "project-goal",
+        "goal-compiler",
+        "product-idea",
+        "prompt"
+      ],
+      "category": "productivity",
+      "strict": false,
+      "supportStatus": "supported"
+    }
+  ]
+}

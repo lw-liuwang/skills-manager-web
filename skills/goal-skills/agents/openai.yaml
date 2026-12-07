@@ -1,0 +1,5 @@
+interface:
+  display_name: Agent Goal Prompts
+  short_description: Write an agent goal with clear completion tests
+  default_prompt: Use $goal-skills to write an agent goal prompt from my instructions
+    and task limits.

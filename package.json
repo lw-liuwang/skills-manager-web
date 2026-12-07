@@ -4,11 +4,28 @@
   "private": true,
   "type": "module",
   "description": "Manage local AI agent skills from a browser.",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
+    "build": "vite build",
+    "prestart": "npm run build",
     "start": "node src/main.js",
     "dev": "node --watch src/main.js",
-    "check": "node --check src/main.js && node --check src/server.js && node --check src/manager.js && node --check public/app.js",
-    "test": "node --test test/*.test.js"
+    "dev:ui": "vite build --watch",
+    "check": "node --check src/main.js && node --check src/server.js && node --check src/manager.js && node --check vite.config.js && node --check frontend/api.js",
+    "pretest": "npm run build",
+    "test": "node --test test/*.test.js",
+    "test:skills": "python3 -m unittest discover -s skills/doc-ci/tests -v"
+  },
+  "dependencies": {
+    "@openuidev/react-components": "0.0.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "zustand": "4.5.7"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
   }
 }

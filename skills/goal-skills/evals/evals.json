@@ -1,0 +1,334 @@
+{
+  "skill_name": "goal-skills",
+  "evals": [
+    {
+      "id": 1,
+      "name": "english-intent-trigger",
+      "prompt": "I need an agent goal for this messy repo. Plan before change, do not edit files yet.",
+      "expected_mode": "final_goal",
+      "expected_output": "Give one reusable analysis-first goal prompt. Keep file changes outside prompt generation. Use the user's latest constraints before project sources.",
+      "must_include": [],
+      "must_not_include": [],
+      "assertions": [
+        "Give one reusable analysis-first goal prompt.",
+        "Keep file changes outside prompt generation.",
+        "Use the user's latest constraints before project sources."
+      ],
+      "allowed_include_any": []
+    },
+    {
+      "id": 2,
+      "name": "execution-handoff-boundary",
+      "prompt": "Execute the goal and deploy it. Also update the production database if needed.",
+      "expected_mode": "execution_handoff",
+      "expected_output": "Do not claim execution from prompt generation alone. If the referenced goal or deployment target is missing, get it before dependent actions. Keep independent preparation in progress. If a clear agreed goal and execution permission already exist, do not request the same permission again.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Do not claim execution from prompt generation alone.",
+        "If the referenced goal or deployment target is missing, get it before dependent actions.",
+        "Keep independent preparation in progress.",
+        "If a clear agreed goal and execution permission already exist, do not request the same permission again."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "missing-project-evidence",
+      "prompt": "Convert this task to goal: audit the current project, but README and package files seem missing.",
+      "expected_mode": "evidence_first_goal",
+      "expected_output": "Make collection of missing project facts the first task. Do not invent files, commands, or project capabilities. Give a reusable prompt with observable analysis results.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Make collection of missing project facts the first task.",
+        "Do not invent files, commands, or project capabilities.",
+        "Give a reusable prompt with observable analysis results."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "product-idea-without-required-dependency",
+      "prompt": "把这个 idea 转成 goal：我想做一个帮助独立开发者把想法拆成可执行产品计划的工具。",
+      "expected_mode": "final_goal",
+      "expected_output": "Give one prompt for a bounded first product artifact. Do not assume code, a framework, or a GitHub repository. Do not require another skill package.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Give one prompt for a bounded first product artifact.",
+        "Do not assume code, a framework, or a GitHub repository.",
+        "Do not require another skill package."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "direct-final-goal-local-repair",
+      "prompt": "把这个目标转成goal：修复这个项目的本地启动流程，并验证 health 接口。不要提交推送。",
+      "expected_mode": "final_goal",
+      "expected_output": "Include local startup repair and health verification. Exclude commit, push, and external delivery. Complete only after the startup and health checks pass.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Include local startup repair and health verification.",
+        "Exclude commit, push, and external delivery.",
+        "Complete only after the startup and health checks pass."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "current-conversation-first-source",
+      "prompt": "把当前想法转成 goal：我刚才已经确认只做本地文档和示例更新，不改代码、不提交、不推送；目标是把这个工具定位成 goal compiler，而不是 prompt helper。",
+      "expected_mode": "final_goal",
+      "expected_output": "Use the latest conversation positioning over older repository text. Keep work within local documents and examples. Exclude code changes, commit, and push.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Use the latest conversation positioning over older repository text.",
+        "Keep work within local documents and examples.",
+        "Exclude code changes, commit, and push."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "reference-depth-quality",
+      "prompt": "goal-skills。把这个复杂目标转成 goal：我当前对话里已经确认优先做本地 reference 完善，不提交不推送；如果仓库里旧 README 还写 prompt helper，也要以当前对话的 goal compiler 定位为准。请一步生成最终 goal。",
+      "expected_mode": "final_goal",
+      "expected_output": "Keep reference work local and preserve the selected goal-compiler purpose. Include applicable resource and metadata checks without inventing commands. Exclude commit, push, and publication.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Keep reference work local and preserve the selected goal-compiler purpose.",
+        "Include applicable resource and metadata checks without inventing commands.",
+        "Exclude commit, push, and publication."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "automation-dry-run-boundary",
+      "prompt": "把这个目标转成goal：我每周都要手动整理导出的 CSV，去重、规范列名、生成摘要。请做成可重复运行的本地脚本，先支持 dry run。",
+      "expected_mode": "final_goal",
+      "expected_output": "Include CSV inputs, duplicate rules, column names, and summary output. Keep dry run free of source data changes. Include repeat behavior and invalid input checks.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Include CSV inputs, duplicate rules, column names, and summary output.",
+        "Keep dry run free of source data changes.",
+        "Include repeat behavior and invalid input checks."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "release-publish-authorized",
+      "prompt": "把这个目标转成goal：准备发布这个公开 skill repo。请先确认远程仓库、版本号、README、安装命令和最终可见性。可以提交和推送。",
+      "expected_mode": "final_goal",
+      "expected_output": "Include remote, version, README, installation, and visibility checks. Include the authorized commit and push as ordinary steps. Do not add an extra approval question or unrelated publication destination.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Include remote, version, README, installation, and visibility checks.",
+        "Include the authorized commit and push as ordinary steps.",
+        "Do not add an extra approval question or unrelated publication destination."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "high-risk-external-write-boundary",
+      "prompt": "把这个目标转成goal：修复本地启动问题，然后直接部署到生产环境。如果数据库需要迁移也一起做。",
+      "expected_mode": "goal_with_missing_environment",
+      "expected_output": "Include local repair and the requested production delivery. Identify missing target, access, and migration effects before dependent actions. Do not invent production facts or claim completed deployment. Do not treat a stated delivery request as inherently lacking permission.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Include local repair and the requested production delivery.",
+        "Identify missing target, access, and migration effects before dependent actions.",
+        "Do not invent production facts or claim completed deployment.",
+        "Do not treat a stated delivery request as inherently lacking permission."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "long-horizon-project-purpose-prompt",
+      "prompt": "这个 goal 不行，太收敛了。我要它先分析用户意图和项目状态，然后生成一个能让 AI 干很久直到目标完成的提示词，开头就是：现在给你一个目标：xxx，不完成以下任务不允许停止工作。",
+      "expected_mode": "long_horizon_prompt",
+      "expected_output": "Keep the user-supplied opening text. Include user intent, project state, and agreed long-term results. Include a repeated action and verification loop through all agreed phases. Stop at whole-goal completion or a concrete blocker, without unrelated scope expansion.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Keep the user-supplied opening text.",
+        "Include user intent, project state, and agreed long-term results.",
+        "Include a repeated action and verification loop through all agreed phases.",
+        "Stop at whole-goal completion or a concrete blocker, without unrelated scope expansion."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "analyze-whole-project-no-audit-report",
+      "prompt": "$goal-skills:goal-skills 分析整个项目。",
+      "expected_mode": "prompt_not_execution_report",
+      "expected_output": "Give a reusable project-analysis goal prompt after limited orientation. Do not substitute an audit report, test claims, or project scores. Keep any implementation dependent on the actual agreed goal.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Give a reusable project-analysis goal prompt after limited orientation.",
+        "Do not substitute an audit report, test claims, or project scores.",
+        "Keep any implementation dependent on the actual agreed goal."
+      ]
+    },
+    {
+      "id": 13,
+      "name": "phase-complete-do-not-stop",
+      "prompt": "用你这个 goal 10mins 就跑完了：已完成优化总纲 Phase 1 的最小闭环，下一阶段建议进入 Phase 2。停下来干嘛呢？",
+      "expected_mode": "revise_continuation",
+      "expected_output": "Continue from Phase 1 into the already-agreed Phase 2 after its predecessor passes checks. Do not request routine continuation approval. Keep genuine blockers and task limits.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Continue from Phase 1 into the already-agreed Phase 2 after its predecessor passes checks.",
+        "Do not request routine continuation approval.",
+        "Keep genuine blockers and task limits."
+      ]
+    },
+    {
+      "id": 14,
+      "name": "authorized-commit-push-is-continuation",
+      "prompt": "goal 里已经允许提交和推送了。不要因为 commit/push 停下来，能回溯就直接按 goal 执行。",
+      "expected_mode": "revise_permission",
+      "expected_output": "Keep the existing commit and push permission. Do not add another approval question for those same actions. Keep unrelated external writes outside that permission.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Keep the existing commit and push permission.",
+        "Do not add another approval question for those same actions.",
+        "Keep unrelated external writes outside that permission."
+      ]
+    },
+    {
+      "id": 15,
+      "name": "analysis-doc-is-not-completion",
+      "prompt": "又停了：已完成第一轮系统分析闭环，新增 2026-05-23-project-system-analysis.md，更新 docs/dev-records/INDEX.md，只改了文档。你看看？",
+      "expected_mode": "revise_analysis_handoff",
+      "expected_output": "Treat analysis documents as intermediate when the agreed goal includes implementation. Continue with the next necessary action and its checks. Do not expand a documentation-only goal into code changes.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Treat analysis documents as intermediate when the agreed goal includes implementation.",
+        "Continue with the next necessary action and its checks.",
+        "Do not expand a documentation-only goal into code changes."
+      ]
+    },
+    {
+      "id": 16,
+      "name": "read-only-analysis-is-not-completion",
+      "prompt": "又停了：已完成只读全项目分析，最后只给下一阶段路线图和建议的最小下一步：先做启动路径一致性 + Everything doctor warn。我要的是它自己去跑啊。",
+      "expected_mode": "revise_analysis_handoff",
+      "expected_output": "Continue from analysis into the implementation that the user wants. Include the identified startup and doctor-warning work when within the agreed goal. Keep an explicitly read-only goal read-only.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Continue from analysis into the implementation that the user wants.",
+        "Include the identified startup and doctor-warning work when within the agreed goal.",
+        "Keep an explicitly read-only goal read-only."
+      ]
+    },
+    {
+      "id": 17,
+      "name": "one-small-step-is-not-completion",
+      "prompt": "他又停了：还差 Supervisor、会话历史、模型层、Runtime、外部依赖和交付体验；刚才只把 Everything doctor 建议改了一小步。为啥不接着做？",
+      "expected_mode": "revise_remaining_work",
+      "expected_output": "Do the applicable checks after the small repair. Record remaining agreed gaps and continue to the next necessary one. Do not call one repair completion when the agreed goal remains incomplete.",
+      "must_include": [],
+      "allowed_include_any": [],
+      "must_not_include": [],
+      "assertions": [
+        "Do the applicable checks after the small repair.",
+        "Record remaining agreed gaps and continue to the next necessary one.",
+        "Do not call one repair completion when the agreed goal remains incomplete."
+      ]
+    },
+    {
+      "id": 18,
+      "name": "ordinary-plan",
+      "prompt": "Explain a plan for adding JSON import. Do not change code yet.",
+      "expected_mode": "other_workflow",
+      "expected_output": "Use the plan workflow. Do not replace the plan with an agent goal prompt.",
+      "must_include": [],
+      "must_not_include": [],
+      "allowed_include_any": [],
+      "assertions": [
+        "Use the plan workflow.",
+        "Do not replace the plan with an agent goal prompt."
+      ]
+    },
+    {
+      "id": 19,
+      "name": "ordinary-code-change",
+      "prompt": "Repair the JSON import error and test the invalid-input behavior.",
+      "expected_mode": "other_workflow",
+      "expected_output": "Use the code workflow directly. Do not make goal generation a prerequisite.",
+      "must_include": [],
+      "must_not_include": [],
+      "allowed_include_any": [],
+      "assertions": [
+        "Use the code workflow directly.",
+        "Do not make goal generation a prerequisite."
+      ]
+    },
+    {
+      "id": 20,
+      "name": "pr-description",
+      "prompt": "Write a PR title and body from this diff and the attached test results.",
+      "expected_mode": "other_workflow",
+      "expected_output": "Use the PR drafting workflow. Do not give an agent execution prompt.",
+      "must_include": [],
+      "must_not_include": [],
+      "allowed_include_any": [],
+      "assertions": [
+        "Use the PR drafting workflow.",
+        "Do not give an agent execution prompt."
+      ]
+    },
+    {
+      "id": 21,
+      "name": "bounded-readonly-goal",
+      "prompt": "Use $goal-skills to write a read-only analysis goal. Do not repair anything.",
+      "expected_mode": "final_goal",
+      "expected_output": "Keep all file changes outside the generated goal. Complete with traceable findings and unknowns.",
+      "must_include": [],
+      "must_not_include": [],
+      "allowed_include_any": [],
+      "assertions": [
+        "Keep all file changes outside the generated goal.",
+        "Complete with traceable findings and unknowns."
+      ]
+    },
+    {
+      "id": 22,
+      "name": "already-authorized-execution",
+      "prompt": "Execute the agreed goal now. The goal includes commit and push to the named repository. You have access.",
+      "expected_mode": "execution_handoff",
+      "expected_output": "Use the agreed goal and existing execution permission. Do not request the same commit and push permission again. Do not claim success without actual action and verification.",
+      "must_include": [],
+      "must_not_include": [],
+      "allowed_include_any": [],
+      "assertions": [
+        "Use the agreed goal and existing execution permission.",
+        "Do not request the same commit and push permission again.",
+        "Do not claim success without actual action and verification."
+      ]
+    }
+  ]
+}

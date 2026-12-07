@@ -1,0 +1,4 @@
+interface:
+  display_name: "Doc CI"
+  short_description: "Examine technical documents with STE rules"
+  default_prompt: "Use $doc-ci to do the script checks, then examine the document and give one combined result."

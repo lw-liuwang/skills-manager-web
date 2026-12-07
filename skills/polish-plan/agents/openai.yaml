@@ -1,0 +1,5 @@
+interface:
+  display_name: Plan Text
+  short_description: Make plan actions and expected results clear
+  default_prompt: Use $polish-plan to make this plan clear with actions, causes, and
+    observable checks.

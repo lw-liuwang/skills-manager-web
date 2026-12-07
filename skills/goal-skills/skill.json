@@ -1,0 +1,33 @@
+{
+  "name": "goal-skills",
+  "displayName": "Goal Skills",
+  "description": "Write a reusable AI agent goal prompt with task limits and observable completion conditions.",
+  "version": "1.1.8",
+  "author": "DOIT-Ben",
+  "license": "MIT",
+  "homepage": "https://github.com/DOIT-Ben/goal-skills",
+  "repository": "https://github.com/DOIT-Ben/goal-skills",
+  "keywords": [
+    "goal",
+    "agent-goal",
+    "ai-agent",
+    "codex-goal",
+    "project-goal",
+    "goal-compiler",
+    "product-idea",
+    "prompt",
+    "codex",
+    "claude",
+    "ai-skill"
+  ],
+  "platforms": [
+    "codex",
+    "claude",
+    "claude-code",
+    "generic-agent"
+  ],
+  "skills": [
+    "./SKILL.md"
+  ],
+  "install": "npx skills add . -g -a codex -y --full-depth"
+}

@@ -228,3 +228,25 @@ test('validates localhost requests, JSON and Git protocols at the HTTP boundary'
   assert.match(html.headers.get('content-security-policy'), /frame-ancestors 'none'/);
   assert.match(await html.text(), /技能库/);
 });
+
+test('serves the built UI with a fresh OpenUI style nonce and restricts asset paths', async t => {
+  const f = await fixture(t);
+  const first = await fetch(f.base + '/');
+  const html = await first.text();
+  const nonce = html.match(/name="openui-style-nonce" content="([^"]+)"/)?.[1];
+  assert.ok(nonce);
+  assert.notEqual(nonce, '__STYLE_NONCE__');
+  assert.ok(first.headers.get('content-security-policy').includes(`'nonce-${nonce}'`));
+  assert.ok(!first.headers.get('content-security-policy').includes('unsafe-inline'));
+  const next = await fetch(f.base + '/');
+  assert.ok(!(await next.text()).includes(`content="${nonce}"`));
+  const script = html.match(/src="(\/assets\/[^\"]+\.js)"/)?.[1];
+  assert.ok(script);
+  const asset = await fetch(f.base + script);
+  assert.equal(asset.status, 200);
+  assert.match(asset.headers.get('content-type'), /javascript/);
+  assert.match(asset.headers.get('cache-control'), /immutable/);
+  assert.equal((await f.request('/assets/%2e%2e%2fsrc%2fserver.js')).status, 404);
+  assert.equal((await f.request('/src/server.js')).status, 404);
+  assert.equal((await f.request('/package.json')).status, 404);
+});

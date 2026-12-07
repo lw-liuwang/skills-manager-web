@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 coverage/
+dist/
+__pycache__/
+*.pyc
+/skills/doc-ci/assets/dictionary.json
+/skills/github-dev/profiles/

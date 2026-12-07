@@ -1,0 +1,4 @@
+interface:
+  display_name: Commit Messages
+  short_description: Write a commit message for the selected changes
+  default_prompt: Use $git-commit to write the subject and body for the selected changes.

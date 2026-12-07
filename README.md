@@ -2,13 +2,14 @@
 
 在 WSL 运行服务，通过浏览器管理本地 AI Agent 技能。独立实现，不依赖原 Skills Manager 项目或其 CLI。
 
-需要 Node.js 22 或更新版本。导入 Git 来源时还需要 Git；没有 npm 运行依赖，无需执行 `npm install`。
+需要 Node.js 22.12 或更新版本。导入 Git 来源时还需要 Git。界面使用 [OpenUI 的 React 组件](https://github.com/thesysdev/openui/tree/main/packages/react-components)，通过 Vite 构建。
 
 ```bash
+npm ci
 npm start
 ```
 
-在 Windows 或 WSL 的浏览器打开 **http://localhost:8765**。服务仅监听 `127.0.0.1`。按 `Ctrl+C` 停止。
+`npm start` 会先构建界面，再启动本地服务。在 Windows 或 WSL 的浏览器打开 **http://localhost:8765**。服务仅监听 `127.0.0.1`。按 `Ctrl+C` 停止。
 
 ```bash
 npm start -- --port 8888
@@ -18,18 +19,27 @@ npm start -- --data-dir /path/to/skills-library
 ## 使用
 
 - **技能库**：从本地目录或 HTTPS Git 仓库导入。预览会扫描 `SKILL.md`，可以逐项选择；本地来源支持 `~/`，Git 来源支持 `owner/repo`。
-- **Agent 工作空间**：查看 Codex、Claude Code、共享目录 `.agents/skills`、Gemini CLI、Cursor 和 OpenCode 中已有的技能。打开技能可以读文档，或复制到技能库。
+- **Agent 工作空间**：查看 Codex、Claude Code、共享目录 `.agents/skills`、Gemini CLI、Cursor 和 OpenCode 中已有的技能。打开技能可以预览 Markdown、查看原文，或复制到技能库。
+- **工作空间发现**：侧栏只显示技能目录已存在的工作空间，空目录也会显示。目录存在不代表已安装对应软件。部署列表默认遵循同一规则，可以展开“其他支持的工具”；部署到新工具时会创建相应技能目录。
 - **部署**：打开库内技能，切换目标 Agent 的开关。部署创建软链接，同名目录会报冲突，不会覆盖。
 - **更新**：在技能详情中选择“从来源更新”。本地来源重新复制，Git 来源拉取默认分支的最新内容。指向库内副本的部署链接继续生效。
 - **移除和删除**：关闭 Agent 开关只移除指向本项目技能库的链接。先移除全部部署，再从技能库删除副本；来源文件保留。
 
 已有技能仅供浏览，直到你主动导入或部署。导入已有 Agent 技能后，其原位置仍是原有文件，可能与部署路径同名；此时会显示冲突，需要你自行决定如何处理原文件。
 
+## 仓库技能库
+
+[`skills/`](skills/README.md) 随仓库保存 11 个技能，包括 `doc-ci`、代码审查和贡献写作技能。每个目录包含 `SKILL.md` 及其脚本、参考资料和界面配置，可以随 Git 提交、审阅和更新。
+
+在网页选择“添加技能”，输入本地仓库的 `skills/` 目录，或输入 `https://github.com/lw-liuwang/skills-manager-web`，预览后选择要导入的技能。导入后再按需部署到 Agent。修改仓库内的技能后，可以在网页从对应来源更新。
+
+`doc-ci` 的一次调用依次执行脚本检查、Agent 上下文分析和结果合并。它支持英文 Markdown 和纯文本。完整 ASD-STE100 词典需要在本地从官方 PDF 生成，生成器和步骤见[词典设置](skills/doc-ci/references/check-contract.md#local-dictionary-setup)。受再发布限制的完整词典与个人项目工作记录保留本地，不加入 Git。
+
 ## 存储与范围
 
 默认数据目录是 `~/.skills-manager-web`：`library.json` 保存来源和元数据，`skills/` 保存技能副本，`tmp/` 用于 Git 下载和导入暂存。设置 `TMPDIR` 时，暂存文件改放到 `$TMPDIR/skills-manager-web`。备份时应包含整个数据目录。迁移数据目录前先移除部署，搬迁后再重新部署。
 
-支持常见的 `SKILL.md` frontmatter `name`、`description`，包括引号和多行文本；这不是完整的 YAML 解析器。文档按 Markdown 原文显示。技能发现最多递归 5 层，跳过 `.git`、`node_modules` 和 `.cache`。导入会拒绝指向技能目录外部的链接，并把内部链接复制为实际内容。
+支持常见的 `SKILL.md` frontmatter `name`、`description`，包括引号和多行文本；这不是完整的 YAML 解析器。Markdown 预览跳过原始 HTML 和图片，原文仍可完整查看。技能发现最多递归 5 层，跳过 `.git`、`node_modules` 和 `.cache`。导入会拒绝指向技能目录外部的链接，并把内部链接复制为实际内容。
 
 当前用于单用户本机管理，不提供局域网访问、账户登录、预设、市场搜索或项目工作空间。Git 使用默认分支，通过 HTTPS 下载；不支持在地址里附带凭据。更新会替换库内文件，库内直接修改的内容不会合并，请在来源目录修改。请只导入你信任的技能。
 
@@ -38,9 +48,15 @@ npm start -- --data-dir /path/to/skills-library
 ## 开发与验证
 
 ```bash
+npm run build
 npm run dev
 npm run check
 npm test
+npm run test:skills
 ```
 
-测试使用独立的临时 home 和数据目录，不访问真实 Agent 技能。可以用 `TMPDIR` 指定测试文件的位置。测试覆盖本地导入、已有技能浏览、软链接部署、冲突处理、来源更新、批量导入失败回滚及本机 HTTP 请求校验；Git 网络下载需要另外验证。
+`frontend/` 保存 React 页面和布局样式，`src/` 保存 Node.js 服务与技能管理逻辑。构建结果在 `dist/`，不加入 Git。修改界面后重新运行 `npm run build` 并刷新浏览器；也可以在另一个终端运行 `npm run dev:ui`，持续重建前端。
+
+`npm test` 会先构建界面。测试使用独立的临时 home 和数据目录，不访问真实 Agent 技能。可以用 `TMPDIR` 指定测试文件的位置。测试覆盖本地导入、已有技能浏览、软链接部署、冲突处理、来源更新、批量导入失败回滚、本机 HTTP 校验及构建资源的访问边界；Git 网络下载和浏览器交互需要另外验证。
+
+`npm run test:skills` 使用 Python 运行 `doc-ci` 的脚本测试，覆盖文档规则、Markdown 处理、词汇候选和 Agent 审查交接。它使用自编测试词表，不需要完整词典或 PDF 解析库；运行时优先使用 `TMPDIR`，否则使用用户缓存目录。
