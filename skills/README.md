@@ -1,8 +1,10 @@
 # Skill Library
 
 These skills are maintained with Skills Manager Web.
-Import this directory from the local repository, or select skills from this Git repository in the Web interface.
+Import this directory from your local repository in the Web interface.
 Import creates library copies. Deployment to an agent remains a separate action.
+Skill definitions, scripts, required references, and third-party licenses are stored here as files.
+Source URLs record attribution. Local import, local source updates, and use do not download skill files from upstream.
 
 | Skill | Purpose |
 |---|---|
@@ -25,9 +27,10 @@ The directory layout contains no machine-specific source paths.
 
 ## Codebase learning
 
-After deployment to an agent, use `$rederive <local repository path or Git URL>` to start a guided learning session.
+After deployment to an agent, use `$rederive <local repository path>` to start a guided learning session without a repository download.
 The skill asks design questions, adds constraints, and points to source locations after you solve each problem.
-Its analysis scripts use Bash, Git, and Python 3. Session maps and progress logs stay in the target repository's `.rederive/` directory.
+Its analysis scripts use Bash, Git, and Python 3. Prepare those tools and the target repository before offline use.
+Session maps and progress logs stay in the target repository's `.rederive/` directory.
 
 ## Doc CI setup
 
@@ -37,6 +40,7 @@ The Python checker itself does not start a separate AI service.
 
 The full ASD-STE100 PDF and derived dictionary are local resources, excluded from Git.
 Follow [local dictionary setup](doc-ci/references/check-contract.md#local-dictionary-setup) before the first check.
+Back up your local dictionary separately for an offline move. The checker reads it without network access.
 Tests use authored fixture data and run without the restricted dictionary:
 
 ```bash

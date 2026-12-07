@@ -41,9 +41,11 @@ npm start -- --data-dir /path/to/skills-library
 
 [`skills/`](skills/README.md) 随仓库保存 12 个技能，包括 `rederive` 代码学习、`doc-ci` 文档检查、代码审查和贡献写作技能。每个目录包含 `SKILL.md` 及其配套资源，可以随 Git 提交、审阅和更新。
 
-在网页选择“添加技能”，输入本地仓库的 `skills/` 目录，或输入 `https://github.com/lw-liuwang/skills-manager-web`，预览后选择要导入的技能。导入后再按需部署到 Agent。修改仓库内的技能后，可以在网页从对应来源更新。
+下载仓库后，在网页选择“添加技能”，输入本地仓库的 `skills/` 目录，预览后选择要导入的技能，再按需部署到 Agent。来源和更新都使用本地文件，无需再从上游下载技能。文档中的上游网址用于来源署名和溯源。
 
-`doc-ci` 的一次调用依次执行脚本检查、Agent 上下文分析和结果合并。它支持英文 Markdown 和纯文本。完整 ASD-STE100 词典需要在本地从官方 PDF 生成，生成器和步骤见[词典设置](skills/doc-ci/references/check-contract.md#local-dictionary-setup)。受再发布限制的完整词典与个人项目工作记录保留本地，不加入 Git。
+例如，`rederive` 的教学说明、两个分析脚本和 MIT 许可证都在 [`skills/rederive/`](skills/rederive/) 中。离线使用时传入本地代码目录：`$rederive /path/to/local/repo`。技能所用的 Agent 和 Bash、Git、Python 等工具需事先准备；离线运行 Web 管理器还需提前安装 npm 依赖。
+
+`doc-ci` 的一次调用依次执行脚本检查、Agent 上下文分析和结果合并。它支持英文 Markdown 和纯文本。完整 ASD-STE100 词典需要在本地从官方 PDF 生成，生成器和步骤见[词典设置](skills/doc-ci/references/check-contract.md#local-dictionary-setup)。受再发布限制的完整词典与个人项目工作记录保留本地，不加入 Git。离线迁移 `doc-ci` 时，另行备份本地词典；检查脚本运行时不访问网络。
 
 ## 存储与范围
 
