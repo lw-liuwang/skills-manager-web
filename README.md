@@ -39,7 +39,7 @@ npm start -- --data-dir /path/to/skills-library
 
 ## 仓库技能库
 
-[`skills/`](skills/README.md) 随仓库保存 11 个技能，包括 `doc-ci`、代码审查和贡献写作技能。每个目录包含 `SKILL.md` 及其脚本、参考资料和界面配置，可以随 Git 提交、审阅和更新。
+[`skills/`](skills/README.md) 随仓库保存 12 个技能，包括 `rederive` 代码学习、`doc-ci` 文档检查、代码审查和贡献写作技能。每个目录包含 `SKILL.md` 及其配套资源，可以随 Git 提交、审阅和更新。
 
 在网页选择“添加技能”，输入本地仓库的 `skills/` 目录，或输入 `https://github.com/lw-liuwang/skills-manager-web`，预览后选择要导入的技能。导入后再按需部署到 Agent。修改仓库内的技能后，可以在网页从对应来源更新。
 

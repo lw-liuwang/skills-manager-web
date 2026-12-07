@@ -6,6 +6,7 @@ Import creates library copies. Deployment to an agent remains a separate action.
 
 | Skill | Purpose |
 |---|---|
+| [rederive](rederive/SKILL.md) | Learn a codebase by working through its design decisions with guided questions |
 | [doc-ci](doc-ci/SKILL.md) | Script checks, contextual STE analysis, and a combined document result |
 | [skill-creator](skill-creator/SKILL.md) | Skill creation and maintenance |
 | [github-dev](github-dev/SKILL.md) | Repository contribution rules and collaboration profiles |
@@ -21,6 +22,12 @@ Import creates library copies. Deployment to an agent remains a separate action.
 Skill names, descriptions, and UI metadata are stored within each skill.
 Machine-specific runtime records and deployment links stay in the application's local data directory.
 The directory layout contains no machine-specific source paths.
+
+## Codebase learning
+
+After deployment to an agent, use `$rederive <local repository path or Git URL>` to start a guided learning session.
+The skill asks design questions, adds constraints, and points to source locations after you solve each problem.
+Its analysis scripts use Bash, Git, and Python 3. Session maps and progress logs stay in the target repository's `.rederive/` directory.
 
 ## Doc CI setup
 
