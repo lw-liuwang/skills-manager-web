@@ -67,7 +67,7 @@ async function document(path) {
   return fs.readFile(path, 'utf8');
 }
 
-async function scan(root, depth = 0, ancestors = new Set()) {
+async function scan(root, selection = null, depth = 0, ancestors = new Set()) {
   if (depth > 5 || !(await stat(root))) return [];
   let canonical;
   try { canonical = await fs.realpath(root); }
@@ -75,13 +75,17 @@ async function scan(root, depth = 0, ancestors = new Set()) {
   if (ancestors.has(canonical)) return [];
   const nextAncestors = new Set([...ancestors, canonical]);
   if ((await stat(join(root, 'SKILL.md')))?.isFile()) {
+    if (selection?.length) return [];
     const markdown = await document(join(root, 'SKILL.md'));
     return [{ path: root, ...parseSkill(markdown, basename(root)) }];
   }
+  if (selection?.length === 0) return [];
   const result = [];
-  for (const entry of await fs.readdir(root, { withFileTypes: true })) {
-    if (SKIP.has(entry.name) || (!entry.isDirectory() && !entry.isSymbolicLink())) continue;
-    try { result.push(...await scan(join(root, entry.name), depth + 1, nextAncestors)); }
+  const entries = selection ? selection.slice(0, 1) : (await fs.readdir(root, { withFileTypes: true }))
+    .filter(entry => entry.isDirectory() || entry.isSymbolicLink()).map(entry => entry.name);
+  for (const name of entries) {
+    if (SKIP.has(name)) continue;
+    try { result.push(...await scan(join(root, name), selection?.slice(1) ?? null, depth + 1, nextAncestors)); }
     catch (error) {
       if (!['ENOENT', 'ENOTDIR', 'ELOOP'].includes(error.code)) throw error;
     }
@@ -241,32 +245,34 @@ export class SkillManager {
       const group = this.group(id);
       const agent = this.agent(agentId);
       if (!group.steps.length) throw new AppError('请先把技能加入分组。');
-      const targets = [];
-      // Check the whole selection before any filesystem changes.
-      for (const step of group.steps) {
-        const skill = this.skill(step.skillId);
-        const path = join(agent.path, skill.slug);
-        const exists = await stat(path);
-        if (exists && !await this.ownsLink(path, skill)) throw new AppError(`${agent.name} 中的 ${skill.slug} 不属于本技能库，未更改。`, 409);
-        if (remove ? exists : !exists) targets.push({ path, skill });
-      }
-      const changed = [];
-      try {
-        if (!remove && targets.length) await fs.mkdir(agent.path, { recursive: true });
-        for (const target of targets) {
-          if (remove) await fs.unlink(target.path);
-          else await fs.symlink(this.centralPath(target.skill), target.path, 'dir');
-          changed.push(target);
-        }
-      } catch (error) {
-        for (const target of changed.reverse()) {
-          if (remove) await fs.symlink(this.centralPath(target.skill), target.path, 'dir');
-          else if (await this.ownsLink(target.path, target.skill)) await fs.unlink(target.path);
-        }
-        throw error;
-      }
-      return { changed: changed.length, total: group.steps.length };
+      return this.#changeDeployments(group.steps.map(step => this.skill(step.skillId)), agent, remove);
     });
+  }
+
+  async #changeDeployments(skills, agent, remove = false) {
+    const targets = [];
+    for (const skill of skills) {
+      const path = join(agent.path, skill.slug);
+      const exists = await stat(path);
+      if (exists && !await this.ownsLink(path, skill)) throw new AppError(`${agent.name} 中的 ${skill.slug} 不属于本技能库，未更改。`, 409);
+      if (remove ? exists : !exists) targets.push({ path, skill });
+    }
+    const changed = [];
+    try {
+      if (!remove && targets.length) await fs.mkdir(agent.path, { recursive: true });
+      for (const target of targets) {
+        if (remove) await fs.unlink(target.path);
+        else await fs.symlink(this.centralPath(target.skill), target.path, 'dir');
+        changed.push(target);
+      }
+    } catch (error) {
+      for (const target of changed.reverse()) {
+        if (remove) await fs.symlink(this.centralPath(target.skill), target.path, 'dir');
+        else if (await this.ownsLink(target.path, target.skill)) await fs.unlink(target.path);
+      }
+      throw error;
+    }
+    return { changed: changed.length, total: skills.length };
   }
 
   agent(id) {
@@ -283,6 +289,8 @@ export class SkillManager {
   }
 
   async snapshot() {
+    const library = this.skills;
+    const groups = this.groups;
     const agents = [];
     for (const agent of this.agents) {
       const found = await scan(agent.path);
@@ -290,20 +298,20 @@ export class SkillManager {
       for (const item of found) {
         let canonical = null;
         try { canonical = await fs.realpath(item.path); } catch { /* A link may disappear during a scan. */ }
-        const managed = this.skills.find(skill => this.centralPath(skill) === canonical);
+        const managed = library.find(skill => this.centralPath(skill) === canonical);
         skills.push({ ...item, relativePath: relative(agent.path, item.path), managedId: managed?.id || null });
       }
       agents.push({ ...agent, detected: !!(await stat(agent.path)), skills });
     }
     const skills = [];
-    for (const skill of this.skills) {
+    for (const skill of library) {
       const deployments = [];
       for (const agent of agents) {
         if (await this.ownsLink(join(agent.path, skill.slug), skill)) deployments.push(agent.id);
       }
       skills.push({ ...skill, deployments, path: this.centralPath(skill) });
     }
-    return { skills, groups: this.groups, agents, dataDir: this.dataDir };
+    return { skills, groups, agents, dataDir: this.dataDir };
   }
 
   async skillDocument(id) {
@@ -313,7 +321,9 @@ export class SkillManager {
 
   async agentDocument(agentId, relativePath) {
     const agent = this.agent(agentId);
-    const found = await scan(agent.path);
+    const selection = relativePath === '' ? [] : relativePath.split(sep);
+    if (selection.some(name => !name || name === '.' || name === '..')) throw new AppError('找不到这个 Agent 技能。', 404);
+    const found = await scan(agent.path, selection);
     const skill = found.find(item => relative(agent.path, item.path) === relativePath);
     if (!skill) throw new AppError('找不到这个 Agent 技能。', 404);
     return { ...skill, markdown: await document(join(skill.path, 'SKILL.md')) };
@@ -434,24 +444,13 @@ export class SkillManager {
 
   deploy(id, agentId) {
     return this.mutate(async () => {
-      const skill = this.skill(id);
-      const agent = this.agent(agentId);
-      const target = join(agent.path, skill.slug);
-      if (await this.ownsLink(target, skill)) return;
-      if (await stat(target)) throw new AppError(`${agent.name} 中已存在 ${skill.slug}，未覆盖。`, 409);
-      await fs.mkdir(agent.path, { recursive: true });
-      await fs.symlink(this.centralPath(skill), target, 'dir');
+      await this.#changeDeployments([this.skill(id)], this.agent(agentId));
     });
   }
 
   undeploy(id, agentId) {
     return this.mutate(async () => {
-      const skill = this.skill(id);
-      const agent = this.agent(agentId);
-      const target = join(agent.path, skill.slug);
-      if (!(await stat(target))) return;
-      if (!await this.ownsLink(target, skill)) throw new AppError('这个目录不属于本项目，未移除。', 409);
-      await fs.unlink(target);
+      await this.#changeDeployments([this.skill(id)], this.agent(agentId), true);
     });
   }
 

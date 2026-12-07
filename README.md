@@ -61,6 +61,8 @@ npm start -- --data-dir /path/to/skills-library
 
 ## 开发与验证
 
+See the [performance results](docs/performance.md) and [application invariants](docs/invariants.md) for measurements, test scope, and known limits.
+
 ```bash
 npm run build
 npm run dev
