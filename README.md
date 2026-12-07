@@ -1,69 +1,226 @@
 # Skills Manager Web
 
-在 WSL 运行服务，通过浏览器管理本地 AI Agent 技能。独立实现，不依赖原 Skills Manager 项目或其 CLI。
+Skills Manager Web keeps your AI agent skills in one local library.
+The service operates in Windows Subsystem for Linux (WSL).
+You can add skills, read their instructions, and make agent links from a browser.
+The library files and source files are in different directories.
 
-需要 Node.js 22.12 或更新版本。导入 Git 来源时还需要 Git。界面使用 [OpenUI 的 React 组件](https://github.com/thesysdev/openui/tree/main/packages/react-components)，通过 Vite 构建。
+The interface text is in Chinese.
+The service is for one user on one computer.
+It has no user accounts or skill catalog.
 
-```bash
+## Start the service
+
+The minimum Node.js version is 22.12.
+For Git sources, also install Git.
+
+From the repository directory, use these commands:
+
+```sh
 npm ci
 npm start
 ```
 
-`npm start` 会先构建界面，再启动本地服务。在 Windows 或 WSL 的浏览器打开 **http://localhost:8765**。服务仅监听 `127.0.0.1`。按 `Ctrl+C` 停止。
+`npm start` prepares the interface files before it starts the service.
+Use <http://localhost:8765> in a browser on Windows or WSL.
+The service uses `127.0.0.1` for local connections only.
+To stop the service, use `Ctrl+C`.
 
-```bash
+To change the port or library directory, use these options:
+
+```sh
 npm start -- --port 8888
 npm start -- --data-dir /path/to/skills-library
 ```
 
-## 使用
+## Agent workspaces
 
-- **技能库**：从本地目录或 HTTPS Git 仓库导入。预览会扫描 `SKILL.md`，可以逐项选择；本地来源支持 `~/`，Git 来源支持 `owner/repo`。
-- **Agent 工作空间**：查看 Codex、Claude Code、共享目录 `.agents/skills`、Gemini CLI、Cursor 和 OpenCode 中已有的技能。打开技能可以预览 Markdown、查看原文，或复制到技能库。
-- **工作空间发现**：侧栏只显示技能目录已存在的工作空间，空目录也会显示。目录存在不代表已安装对应软件。部署列表默认遵循同一规则，可以展开“其他支持的工具”；部署到新工具时会创建相应技能目录。
-- **部署**：打开库内技能，切换目标 Agent 的开关。部署创建软链接，同名目录会报冲突，不会覆盖。
-- **更新**：在技能详情中选择“从来源更新”。本地来源重新复制，Git 来源拉取默认分支的最新内容。指向库内副本的部署链接继续生效。
-- **移除和删除**：关闭 Agent 开关只移除指向本项目技能库的链接。先移除全部部署，再从技能库删除副本；来源文件保留。
+The application finds these skill directories in your home directory:
 
-已有技能仅供浏览，直到你主动导入或部署。导入已有 Agent 技能后，其原位置仍是原有文件，可能与部署路径同名；此时会显示冲突，需要你自行决定如何处理原文件。
+| Agent | Skill directory |
+| --- | --- |
+| Codex | `~/.codex/skills` |
+| Claude Code | `~/.claude/skills` |
+| Shared directory | `~/.agents/skills` |
+| Gemini CLI | `~/.gemini/skills` |
+| Cursor | `~/.cursor/skills` |
+| OpenCode | `~/.config/opencode/skills` |
 
-## 技能分组与组合使用
+The sidebar shows only workspaces that have a skill directory.
+The sidebar also shows empty skill directories.
+The skill directory can be on your computer without the agent software.
 
-在“技能分组”中新建分组，勾选库内技能，再用上下按钮安排顺序。整组协作说明记录共同目标，每一步可以补充职责、输入输出和交接条件。同一技能可以加入多个组，文件仍只保存一份。
+You can read agent skills without changes to their files.
+The document view shows the Markdown text or its source.
 
-打开分组后，可以查看组内技能、复制组合指令，或将整组部署到指定 Agent。复制的指令供 Agent 按任务使用，管理器保存顺序和说明。部署会先检查整组是否有同名冲突，再补齐未部署的技能；操作失败时撤回本次已更改的链接。
+## Add skills to the library
 
-分组共享实际部署状态。“移除已部署”会关闭这些技能在所选 Agent 的部署，其他包含它们的分组也会显示新状态。编辑分组不会自动改变部署；删除分组只删除分组记录。技能被分组引用时，需要先从分组移除，才能删除技能。
+1. Select the option to add skills.
+2. Select a local directory or an HTTPS Git repository.
+3. Examine the list of skills.
+4. Select the skills to add.
+5. Start the import.
 
-技能库可以按分组筛选，也可以单独查看未分组技能。分组支持 JSON 导入、导出，执行顺序和说明一并保留。导入前需先导入其中引用的技能；同名分组或缺少技能会阻止整批导入。导出文件可以随仓库保存，换一个技能库后按技能目录名重新匹配，不依赖原来的本地 ID。[示例文件](skill-groups.example.json) 包含 Git 仓库贡献和文档质量两个可导入组合。
+A local path can start with `~/`.
+For a Git source, you can also use `owner/repo`.
+Git sources use HTTPS and the default branch.
+Do not put a user name or password in a Git address.
 
-## 仓库技能库
+The service finds `SKILL.md` files at a maximum depth of 5 directories from the selected root.
+It ignores `.git`, `node_modules`, and `.cache`.
+The import makes a library copy of each selected skill.
+Links to external files stop the import.
+Internal links become copies of their target content.
 
-[`skills/`](skills/README.md) 随仓库保存 12 个技能，包括 `rederive` 代码学习、`doc-ci` 文档检查、代码审查和贡献写作技能。每个目录包含 `SKILL.md` 及其配套资源，可以随 Git 提交、审阅和更新。
+If you add an agent skill, its source files stay in the agent directory.
+The source directory can cause a name conflict when you make a library link.
 
-贡献技能使用 `git-*` 前缀，适用于 GitHub 和 GitLab。`git-pr` 起草 GitHub PR 或 GitLab MR，`polish-pr` 完成独立的最后一轮编辑。
+## Make agent links
 
-下载仓库后，在网页选择“添加技能”，输入本地仓库的 `skills/` 目录，预览后选择要导入的技能，再按需部署到 Agent。来源和更新都使用本地文件，无需再从上游下载技能。文档中的上游网址用于来源署名和溯源。
+1. Select a skill in the library.
+2. Find the target agent in the link list.
+3. Set its switch to on.
 
-例如，`rederive` 的教学说明、两个分析脚本和 MIT 许可证都在 [`skills/rederive/`](skills/rederive/) 中。离线使用时传入本地代码目录：`$rederive /path/to/local/repo`。技能所用的 Agent 和 Bash、Git、Python 等工具需事先准备；离线运行 Web 管理器还需提前安装 npm 依赖。
+The service makes a symbolic link from the agent directory to the library copy.
+If the target path contains a different entry, the service stops the operation.
+The service does not replace that entry.
 
-`doc-ci` 的一次调用依次执行脚本检查、Agent 上下文分析和结果合并。它支持英文 Markdown 和纯文本。完整 ASD-STE100 词典需要在本地从官方 PDF 生成，生成器和步骤见[词典设置](skills/doc-ci/references/check-contract.md#local-dictionary-setup)。受再发布限制的完整词典与个人项目工作记录保留本地，不加入 Git。离线迁移 `doc-ci` 时，另行备份本地词典；检查脚本运行时不访问网络。
+The list initially shows only agents that have a skill directory.
+To select a different agent, expand the list of other tools.
+The first link operation makes the missing skill directory.
 
-## 存储与范围
+To remove a library link, set the agent switch to off.
+The service removes only links to this library.
+The skill files stay in their source directory.
 
-默认数据目录是 `~/.skills-manager-web`：`library.json` 保存来源、分组、协作顺序和元数据，`skills/` 保存技能副本，`tmp/` 用于 Git 下载和导入暂存。设置 `TMPDIR` 时，暂存文件改放到 `$TMPDIR/skills-manager-web`。备份时应包含整个数据目录。迁移数据目录前先移除部署，搬迁后再重新部署。
+## Source updates and skill removal
 
-支持常见的 `SKILL.md` frontmatter `name`、`description`，包括引号和多行文本；这不是完整的 YAML 解析器。Markdown 预览跳过原始 HTML 和图片，原文仍可完整查看。技能发现最多递归 5 层，跳过 `.git`、`node_modules` 和 `.cache`。导入会拒绝指向技能目录外部的链接，并把内部链接复制为实际内容。
+To get files from the source, select the source update control on the skill page.
+A local source update makes a new copy from the source directory.
+A Git source update gets the files from the default branch again.
+An update does not change the agent links.
 
-当前用于单用户本机管理，不提供局域网访问、账户登录、市场搜索或项目工作空间。Git 使用默认分支，通过 HTTPS 下载；不支持在地址里附带凭据。更新会替换库内文件，库内直接修改的内容不会合并，请在来源目录修改。请只导入你信任的技能。
+An update replaces the files in the library copy.
+Before an update, make your changes in the source directory.
+An update does not keep your changes to the library copy.
 
-同时运行服务时，每个实例应使用独立的数据目录。不要与外部程序同时编辑 `library.json`。正常关闭会清理尚未导入的 Git 预览，异常退出留下的暂存文件可以在停止服务后清理。
+Before you remove a skill from the library, remove its agent links.
+Also remove the skill from all groups.
+Removal keeps the source files.
 
-## 开发与验证
+## Skill groups
 
-See the [performance results](docs/performance.md) and [application invariants](docs/invariants.md) for measurements, test scope, and known limits.
+A group contains a list of library skills in sequence.
+It also contains group instructions and step notes.
+One skill can be in more than one group.
+Each skill has only one library copy.
 
-```bash
+1. Select the skill groups page.
+2. Make a group.
+3. Select its skills.
+4. Use the up and down buttons to set the sequence.
+5. Add the group instructions and step notes.
+
+The group page shows the step sequence and instructions for all steps.
+Use the copy button to put that text on the clipboard.
+Give the text to an agent for the applicable task.
+
+You can make or remove agent links for all skills in a group.
+Before a group operation, the service examines all targets for name conflicts.
+It makes only the missing links.
+After an operation error, it tries to put changed links back in their initial condition.
+This error recovery can also have a filesystem error.
+
+Groups show the same agent links for a skill that they contain.
+The selected skills can change without changes to agent links.
+Removal of a group keeps its skills and agent links.
+
+The library view can show one group or skills without a group.
+Group import and export use JSON files with skill directory names, step sequence, and step notes.
+Before a group import, add its skills to the target library.
+Local skill IDs can be different in each library.
+The same group names or missing skills stop the full import.
+
+Each import must contain 1 to 100 groups.
+The maximum request size is 65,536 bytes.
+
+See the [example groups](skill-groups.example.json) for repository work and document checks.
+
+## Skills in this repository
+
+The [skill library](skills/README.md) contains 12 skills and their reference files.
+These include `rederive`, `doc-ci`, and tools for code inspection and repository changes.
+Each skill directory contains `SKILL.md` and its necessary scripts, reference files, and licenses.
+
+To add these skills, select the local `skills/` directory from this repository.
+Then select the skills to add.
+Their source updates use the same local files.
+Local imports and local source updates get all skill files from the selected directory.
+Source URLs identify the repositories that supplied the skills.
+
+Use the `git-*` skills with GitHub and GitLab.
+`git-pr` prepares the text for pull requests and merge requests.
+Then use `polish-pr` to examine the text again.
+
+To examine code without network access, give `rederive` a local repository:
+
+```text
+$rederive /path/to/local/repo
+```
+
+Before you disconnect from the network, install the agent and the tools for the selected skill.
+Bash, Git, and Python 3 are necessary for the `rederive` scripts.
+Install the npm packages before you disconnect from the network.
+
+The `doc-ci` skill examines English Markdown and plain text against ASD-STE100.
+It uses script checks and an agent inspection of word meanings, grammar, and instructions.
+Its check script operates without network access.
+See [dictionary setup](skills/doc-ci/references/check-contract.md#local-dictionary-setup) for the local dictionary and source PDF.
+Keep a backup copy of that dictionary for a move without network access.
+
+## Data and limits
+
+If you do not set `--data-dir`, the data directory is `~/.skills-manager-web`.
+
+| Path | Content |
+| --- | --- |
+| `library.json` | Skill sources, metadata, groups, step sequence, and step notes |
+| `skills/` | Library copies of skill files |
+| `tmp/` | Temporary Git downloads and import files |
+
+If you set `TMPDIR`, temporary files go into `$TMPDIR/skills-manager-web`.
+For a backup copy, include the full data directory.
+Before you move this directory, remove all agent links.
+After the move, make the links again.
+
+Each service instance must have a different data directory.
+While the service is in operation, do not change `library.json` with a different program.
+The stop procedure removes Git preview files.
+If the service stops without this procedure, temporary files can stay in its temporary directory.
+Before you remove these files, make sure that the service is off.
+
+The parser reads `name` and `description` from `SKILL.md` frontmatter.
+Fields can have quotation marks and more than one line of text.
+The parser reads only a subset of YAML.
+The Markdown view does not show HTML elements or images.
+The source view keeps the full document text.
+
+## Development and tests
+
+The interface uses React and [OpenUI components](https://github.com/thesysdev/openui/tree/main/packages/react-components).
+Vite makes the interface files.
+The Node.js service uses only the standard library.
+
+| Directory | Content |
+| --- | --- |
+| `frontend/` | Interface code and styles |
+| `src/` | HTTP service and skill operations |
+| `test/` | Integration tests and property tests |
+| `dist/` | Interface files from Vite, not in Git |
+
+Use these commands from the repository directory:
+
+```sh
 npm run build
 npm run dev
 npm run check
@@ -71,8 +228,20 @@ npm test
 npm run test:skills
 ```
 
-`frontend/` 保存 React 页面和布局样式，`src/` 保存 Node.js 服务与技能管理逻辑。构建结果在 `dist/`，不加入 Git。修改界面后重新运行 `npm run build` 并刷新浏览器；也可以在另一个终端运行 `npm run dev:ui`，持续重建前端。
+After an interface change, use `npm run build`.
+Then use the reload control in your browser.
+For automatic interface builds, use `npm run dev:ui` in a different terminal.
 
-`npm test` 会先构建界面。测试使用独立的临时 home 和数据目录，不访问真实 Agent 技能。可以用 `TMPDIR` 指定测试文件的位置。测试覆盖本地导入、已有技能浏览、软链接部署、冲突处理、来源更新、批量导入失败回滚、本机 HTTP 校验及构建资源的访问边界；Git 网络下载和浏览器交互需要另外验证。
+`npm test` prepares the interface files before the application tests.
+The tests use different home and data directories.
+They do not change your agent skills.
+Set `TMPDIR` to select the test file location.
+The tests include local imports, links, name conflicts, updates, groups, error recovery, and HTTP checks.
 
-`npm run test:skills` 使用 Python 运行 `doc-ci` 的脚本测试，覆盖文档规则、Markdown 处理、词汇候选和 Agent 审查交接。它使用自编测试词表，不需要完整词典或 PDF 解析库；运行时优先使用 `TMPDIR`，否则使用用户缓存目录。
+The automatic application tests do not include Git network downloads or browser controls.
+
+`npm run test:skills` starts the Python tests for `doc-ci`.
+These tests use a small test dictionary.
+The full dictionary and a PDF parser are not necessary for these tests.
+
+See the [performance results](docs/performance.md) and [application invariants](docs/invariants.md) for test results and known limits.
