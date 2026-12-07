@@ -5,19 +5,20 @@ Import this directory from your local repository in the Web interface.
 Import creates library copies. Deployment to an agent remains a separate action.
 Skill definitions, scripts, required references, and third-party licenses are stored here as files.
 Source URLs record attribution. Local import, local source updates, and use do not download skill files from upstream.
+The `git-*` contribution skills apply to GitHub and GitLab repositories.
 
 | Skill | Purpose |
 |---|---|
 | [rederive](rederive/SKILL.md) | Learn a codebase by working through its design decisions with guided questions |
 | [doc-ci](doc-ci/SKILL.md) | Script checks, contextual STE analysis, and a combined document result |
 | [skill-creator](skill-creator/SKILL.md) | Skill creation and maintenance |
-| [github-dev](github-dev/SKILL.md) | Repository contribution rules and collaboration profiles |
-| [github-code](github-code/SKILL.md) | Code changes and behavior checks |
-| [github-code-cleanliness](github-code-cleanliness/SKILL.md) | Code quality review |
+| [git-dev](git-dev/SKILL.md) | Repository contribution rules and collaboration profiles |
+| [git-code](git-code/SKILL.md) | Code changes and behavior checks |
+| [git-code-cleanliness](git-code-cleanliness/SKILL.md) | Code quality review |
 | [git-commit](git-commit/SKILL.md) | Commit message text |
-| [github-pr](github-pr/SKILL.md) | PR titles and first drafts |
-| [polish-pr](polish-pr/SKILL.md) | A separate final edit of a PR draft |
-| [github-plain-writing](github-plain-writing/SKILL.md) | Technical prose editing |
+| [git-pr](git-pr/SKILL.md) | Pull and merge request titles and first drafts |
+| [polish-pr](polish-pr/SKILL.md) | A separate final edit of a pull or merge request draft |
+| [git-plain-writing](git-plain-writing/SKILL.md) | Technical prose editing |
 | [polish-plan](polish-plan/SKILL.md) | Plan text and clarification questions |
 | [goal-skills](goal-skills/SKILL.md) | Reusable agent goal prompts |
 
@@ -51,5 +52,5 @@ npm run test:skills
 
 Third-party licenses and attribution remain with their skills.
 See [third-party notices](../THIRD_PARTY_NOTICES.md) for the packaged sources.
-Personal project handoff notes under `github-dev/profiles/` stay local.
+Personal project handoff notes under `git-dev/profiles/` stay local.
 They are not necessary to use the contribution-profile workflow.

@@ -1,5 +1,5 @@
 ---
-name: github-code-cleanliness
+name: git-code-cleanliness
 description: "Examine code changes for design and maintenance problems. Use for code-quality reviews or code examination before a commit."
 license: MIT
 metadata:
@@ -10,7 +10,7 @@ metadata:
 # Code Quality Review
 
 Find design problems in the given code changes.
-Use `github-code` for feature implementation or bug repair when available.
+Use `git-code` for feature implementation or bug repair when available.
 This skill adapts principles from `unclebob/ub-mode`.
 Read [source notes](references/upstream.md) for attribution and optional tool targets.
 

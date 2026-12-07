@@ -19,7 +19,7 @@ Keep legal text and external quotations unchanged.
 ## Code examination
 
 If code is part of the contribution, examine it for specified design and behavior problems.
-Use `github-code-cleanliness` when available.
+Use `git-code-cleanliness` when available.
 Otherwise, do the same examination directly from the repository rules.
 A missing companion skill does not stop the task.
 
@@ -36,11 +36,11 @@ After the code and facts are stable, examine the contribution text.
 Use the most applicable editor:
 
 - `polish-plan` for plans and their questions.
-- `polish-pr` for the last edit of a PR draft.
-- `github-plain-writing` for other prose, comments, and docstrings.
+- `polish-pr` for the last edit of a PR or MR draft.
+- `git-plain-writing` for other prose, comments, and docstrings.
 
 If an editor is unavailable, examine the text directly.
-For a PR, keep the first draft and the last edit as two different passes.
+For a pull or merge request, keep the first draft and the last edit as two different passes.
 Do not add another pass only because two skills refer to these checks.
 
 Make sure that the text agrees with the code and recorded test results.

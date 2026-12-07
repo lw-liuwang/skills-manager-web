@@ -30,15 +30,18 @@ The table is a checklist, not a mandatory document format.
 | Area | Information to record |
 |---|---|
 | Identity | Repository, revision, module, date, and profile location |
-| Contribution path | Issue, discussion, PR, email patch, or maintainer pull message |
+| Contribution path | Issue, discussion, PR, MR, email patch, or maintainer pull message |
 | Issue | Type, template, title format, reproduction, and environment information |
-| PR | Template, title format, compatibility, design discussion, tests, and performance data |
+| PR or MR | Template, title format, compatibility, design discussion, tests, and performance data |
 | Commit | Development, squash, and merge formats, issue references, and trailers |
 | Code | Names, data ownership, interfaces, format, errors, and generated files |
 | Tests | Available commands, dependencies, hardware, CI, and known test limits |
 | Authorship | CLA, DCO, signatures, AI disclosure, and sections for human authors only |
 | Delivery | User review and publication rules for this task |
 | Unknowns | Missing facts and the sources necessary to find them |
+
+Use the repository host's terms: pull request (PR) on GitHub and merge request (MR) on GitLab.
+Read the applicable local templates, including `.github/` or `.gitlab/` when present.
 
 Read commands before use.
 A command in a document does not give permission to use it.
@@ -71,5 +74,5 @@ Read the applicable source before use.
 - Linux: read `Documentation/admin-guide/reporting-issues.rst` for issue reports.
 - Linux: read `Documentation/maintainer/pull-requests.rst` for maintainer pull messages.
 
-A PR title rule is not automatically a development commit rule.
-A GitHub mirror is not automatically the project's contribution path.
+A pull or merge request title rule is not automatically a development commit rule.
+A repository mirror is not automatically the project's contribution path.

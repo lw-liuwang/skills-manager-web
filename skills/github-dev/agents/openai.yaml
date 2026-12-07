@@ -1,5 +1,0 @@
-interface:
-  display_name: Contribution Rules
-  short_description: Record the contribution rules for one repository
-  default_prompt: Use $github-dev to find this repository's contribution rules and
-    write a local profile.

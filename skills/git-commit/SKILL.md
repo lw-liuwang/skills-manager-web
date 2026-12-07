@@ -9,7 +9,7 @@ metadata:
 # Git Commit Messages
 
 Write a subject and body for the changes that the user selects.
-Use `github-code` for code changes and `github-pr` for PR text when those skills are available.
+Use `git-code` for code changes and `git-pr` for pull or merge request text when those skills are available.
 
 ## Identify the input
 

@@ -5,4 +5,4 @@ dist/
 __pycache__/
 *.pyc
 /skills/doc-ci/assets/dictionary.json
-/skills/github-dev/profiles/
+/skills/git-dev/profiles/

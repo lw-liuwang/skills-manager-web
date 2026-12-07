@@ -1,5 +1,0 @@
-interface:
-  display_name: Code Quality Review
-  short_description: Examine code changes for design problems
-  default_prompt: Use $github-code-cleanliness to examine this diff and give specified
-    findings.

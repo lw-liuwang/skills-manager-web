@@ -1,5 +1,5 @@
 ---
-name: github-code
+name: git-code
 description: "Make a repository code change and do its behavior checks. Use for bug repairs, features, or refactoring."
 metadata:
   title: Repository Code Changes
@@ -9,7 +9,7 @@ metadata:
 # Repository Code Changes
 
 Give working code and recorded behavior checks.
-Use `github-code-cleanliness` for a code review and `github-dev` for a contribution profile when available.
+Use `git-code-cleanliness` for a code review and `git-dev` for a contribution profile when available.
 A missing companion skill does not stop implementation.
 
 ## Identify the behavior
@@ -53,10 +53,10 @@ If a check cannot operate, give the cause and the remaining uncertainty.
 ## Examine and deliver
 
 Examine the code changes before delivery.
-Use `github-code-cleanliness` when available, or do the examination directly.
+Use `git-code-cleanliness` when available, or do the examination directly.
 Examine changed comments and documentation against the code and recorded facts.
 Use the applicable text editor without repeated review loops.
-For PR text, keep drafting and the last edit as two passes.
+For pull or merge request text, keep drafting and the last edit as two passes.
 
 Give the change, its cause, and the behavior checks.
 Identify which checks are completed and which checks are incomplete.

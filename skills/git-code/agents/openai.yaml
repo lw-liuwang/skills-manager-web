@@ -1,0 +1,4 @@
+interface:
+  display_name: "Code Changes"
+  short_description: "Change repository code and test its behavior"
+  default_prompt: "Use $git-code to make this code change and do the applicable tests."

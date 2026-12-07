@@ -1,13 +1,14 @@
 ---
 name: polish-pr
-description: "Make the last edit of a PR draft after code and checks. Use for an existing pull request description or a draft ready for editing."
+description: "Make the last edit of a pull or merge request draft after code and checks. Use for GitHub PR or GitLab MR descriptions ready for editing."
 ---
-# Pull Request Last Edit
+# Pull and Merge Request Last Edit
 
-Make a PR draft useful to a reviewer who has no conversation context.
+Make a pull or merge request draft useful to a reviewer who has no conversation context.
+Use PR for GitHub and MR for GitLab in the edited text.
 Do this editing pass after the first draft exists.
-Use `github-pr` for initial drafting when available.
-Use `polish-plan` for plans and `github-plain-writing` for other prose when available.
+Use `git-pr` for initial drafting when available.
+Use `polish-plan` for plans and `git-plain-writing` for other prose when available.
 
 ## Read the draft and facts
 
@@ -57,4 +58,4 @@ Use the task's publication permission and user-review rules.
 
 Read [accepted examples](references/accepted-pr-examples.md) only when an example helps.
 Read [historical research](references/pr-writing-research.md) only for an applicable project question.
-Do not use another project's facts or historical policy for this PR.
+Do not use another project's facts or historical policy for this request.

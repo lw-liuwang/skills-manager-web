@@ -1,0 +1,4 @@
+interface:
+  display_name: "Technical Prose"
+  short_description: "Edit technical prose and keep its facts intact"
+  default_prompt: "Use $git-plain-writing to make this text clear and keep its facts intact."

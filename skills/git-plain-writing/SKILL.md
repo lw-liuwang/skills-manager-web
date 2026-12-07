@@ -1,5 +1,5 @@
 ---
-name: github-plain-writing
+name: git-plain-writing
 description: "Edit technical prose and keep its facts and task limits. Use for documentation, comments, issue text, or general prose reviews."
 metadata:
   title: Technical Prose Editing
@@ -11,8 +11,8 @@ metadata:
 Make technical text clear without information loss.
 These principles come from the user's `shuorenhua` skill.
 For plans, use `polish-plan` when available.
-For the last edit of a PR draft, use `polish-pr` when available.
-Use `github-pr` or `git-commit` for a new contribution draft.
+For the last edit of a pull or merge request draft, use `polish-pr` when available.
+Use `git-pr` or `git-commit` for a new contribution draft.
 If a companion is unavailable, apply the necessary text rules directly.
 
 ## Identify the editing contract

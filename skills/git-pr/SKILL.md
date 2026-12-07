@@ -1,27 +1,28 @@
 ---
-name: github-pr
-description: "Write a PR title and first draft from code changes and test results. Use for new or revised pull request descriptions."
+name: git-pr
+description: "Write a pull or merge request title and first draft from code changes and test results. Use for GitHub PR or GitLab MR descriptions."
 metadata:
-  title: Pull Request Drafts
+  title: Pull and Merge Request Drafts
   created: '2026-11-10'
   updated: '2026-12-07'
 ---
-# Pull Request Drafts
+# Pull and Merge Request Drafts
 
-Write PR text from facts for a reader who has no conversation context.
+Write pull or merge request text from facts for a reader who has no conversation context.
+Use the repository host's terms: pull request (PR) on GitHub and merge request (MR) on GitLab.
 Use `polish-pr` for the last edit when available.
-Use `github-code` for implementation and `git-commit` for commit text when available.
+Use `git-code` for implementation and `git-commit` for commit text when available.
 
 ## Collect the facts
 
-Read the user instructions, repository rules, PR template, and AI policy.
+Read the user instructions, repository rules, request template, and AI policy.
 Use applicable profile information when available.
-Before changes to a published PR, read its remote title and body.
+Before changes to a published request, read its remote title and body.
 Keep user edits and project-managed markers.
 
 Examine the diff, baseline, new files, and affected behavior.
 Use recorded test results.
-For an implementation task, complete the necessary code and experiments before the PR draft.
+For an implementation task, complete the necessary code and experiments before the request draft.
 For a text-only task, identify missing facts without code changes.
 
 ## Write the first draft
@@ -43,7 +44,7 @@ Do not add Conventional Commits or fixed sections without a rule.
 Show which behavior the checks examined.
 Identify which checks failed, which checks could not operate, and which checks are inapplicable.
 For performance claims, keep inputs, units, hardware, comparisons, and adverse results.
-Do not give one PR credit for combined performance improvements without supporting data.
+Do not give one request credit for combined performance improvements without supporting data.
 
 Keep full logs in the task record.
 Include reproduction commands when necessary for the reader.
@@ -66,5 +67,5 @@ Do not make the two passes at the same time.
 Do not get approval for the intermediate draft.
 
 Give the title and body in reusable form.
-For text-only work, do not make or change a remote PR.
+For text-only work, do not make or change a remote request.
 For authorized publication, obey the task's checks and user-review rules.

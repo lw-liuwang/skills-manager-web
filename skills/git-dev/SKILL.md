@@ -1,5 +1,5 @@
 ---
-name: github-dev
+name: git-dev
 description: "Find repository contribution rules and maintain a collaboration profile. Use for contribution onboarding or repository-policy questions."
 metadata:
   title: Repository Contribution Rules
@@ -9,6 +9,7 @@ metadata:
 # Repository Contribution Rules
 
 Write a profile with sources for one repository's contribution procedure.
+Use this workflow for GitHub and GitLab repositories.
 Keep implementation and contribution text with their applicable workflows.
 
 ## Find the rules
@@ -43,14 +44,14 @@ Give subsequent work the profile location that you used.
 
 | Result that the user wants | Skill, when available |
 |---|---|
-| Working code | `github-code` |
-| Code quality findings | `github-code-cleanliness` |
-| Issue title and first draft | `github-issue` |
-| PR title and first draft | `github-pr` |
-| Last edit of a PR draft | `polish-pr` |
+| Working code | `git-code` |
+| Code quality findings | `git-code-cleanliness` |
+| Issue title and first draft | `git-issue` |
+| PR or MR title and first draft | `git-pr` |
+| Last edit of a PR or MR draft | `polish-pr` |
 | Commit message | `git-commit` |
 | Plan text | `polish-plan` |
-| Other technical prose | `github-plain-writing` |
+| Other technical prose | `git-plain-writing` |
 
 Select only workflows necessary for the task.
 If a companion skill is unavailable, use the repository rules and task facts directly.
@@ -60,7 +61,7 @@ Do not start agents or start implementation only because this table names a skil
 
 For contribution delivery, use the [delivery checks](references/contribution-gate.md).
 Do each artifact examination once.
-Keep PR drafting and its last edit as two passes.
+Keep pull or merge request drafting and its last edit as two passes.
 Do not add another prose pass from a repeated reference to this contract.
 Obey the task's user-review rules and publication permission.
 If permission or a mandatory check is missing, identify the missing item.

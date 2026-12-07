@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR and MR Drafts"
+  short_description: "Write pull or merge request drafts from change facts"
+  default_prompt: "Use $git-pr to write a pull or merge request title and draft from the diff and actual test results."

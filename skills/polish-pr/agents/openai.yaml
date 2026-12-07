@@ -1,5 +1,4 @@
 interface:
-  display_name: PR Last Edit
-  short_description: Make a second edit of an existing PR draft
-  default_prompt: Use $polish-pr to make the last edit of this PR draft and keep its
-    facts intact.
+  display_name: "PR and MR Last Edit"
+  short_description: "Make a final edit of a pull or merge request draft"
+  default_prompt: "Use $polish-pr to make the last edit of this pull or merge request draft and keep its facts intact."
