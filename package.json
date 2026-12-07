@@ -1,0 +1,14 @@
+{
+  "name": "skills-manager-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Manage local AI agent skills from a browser.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/main.js",
+    "dev": "node --watch src/main.js",
+    "check": "node --check src/main.js && node --check src/server.js && node --check src/manager.js && node --check public/app.js",
+    "test": "node --test test/*.test.js"
+  }
+}

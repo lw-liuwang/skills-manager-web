@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f8fa">
+    <title>Skills · 技能管理</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%235c54d9'/%3E%3Cpath d='m20 8 12 7-12 7-12-7zm-12 14 12 7 12-7M8 29l12 7 12-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Skills 首页"><span class="brand-icon" data-icon="layers"></span><span>Skills<span class="brand-dot">.</span></span></a>
+      <div class="workspace-label">我的工作空间</div>
+      <nav id="navigation" aria-label="主导航"></nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> 本地工作空间<button id="about-button" class="icon-button" aria-label="查看存储位置" title="存储位置" data-icon="settings"></button></div>
+    </aside>
+    <main>
+      <div class="topbar"><span id="breadcrumb">工作空间 / 技能库</span></div>
+      <div class="content">
+        <header class="page-header"><div><h1 id="page-title">技能库</h1><p id="page-description">集中管理技能，按需部署到你的 Agent。</p></div><button id="add-button" class="button primary"><span data-icon="plus"></span>添加技能</button></header>
+        <section class="stats" id="stats" aria-label="工作空间概览"></section>
+        <div class="toolbar"><div class="tabs" id="filters" aria-label="技能筛选"></div><div class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="搜索技能…" aria-label="搜索技能"><kbd>/</kbd></div><button id="refresh-button" class="icon-button" aria-label="刷新列表" title="刷新" data-icon="refresh"></button></div>
+        <div class="section-caption" id="result-count" aria-live="polite">正在读取技能…</div>
+        <section class="skill-grid" id="skills" aria-label="技能列表"></section>
+      </div>
+    </main>
+    <dialog id="add-dialog" class="modal">
+      <form id="add-form">
+        <div class="modal-header"><div><h2>添加技能</h2><p>先导入技能库，再选择要使用它的 Agent。</p></div><button class="icon-button" type="button" data-close="add-dialog" aria-label="关闭" data-icon="close"></button></div>
+        <div class="source-tabs" role="group" aria-label="来源类型"><button type="button" class="selected" data-source="local"><span data-icon="folder"></span>本地目录</button><button type="button" data-source="git"><span data-icon="git"></span>Git 仓库</button></div>
+        <label for="source-reference" id="source-label">目录路径</label><div class="source-input"><input id="source-reference" name="reference" required placeholder="例如 ~/.codex/skills 或某个技能目录" autocomplete="off"><button type="submit" id="preview-button" class="button secondary">查找技能<span data-icon="arrow"></span></button></div>
+        <p class="field-help" id="source-help">可以选择单个技能，也可以扫描包含多个技能的目录。</p>
+        <div class="inline-error" id="add-error" role="alert" hidden></div>
+        <div id="preview-results" hidden><div class="preview-heading"><span id="preview-count"></span><label><input type="checkbox" id="select-all" checked>全选</label></div><div id="preview-list" class="preview-list"></div><div class="modal-actions"><span>导入会复制文件，来源目录保持原样。</span><button type="button" id="install-button" class="button primary">导入技能库</button></div></div>
+      </form>
+    </dialog>
+    <dialog id="detail-dialog" class="detail-modal"><div id="detail-content"></div></dialog>
+    <dialog id="confirm-dialog" class="modal small-modal"><form method="dialog"><div class="modal-header"><h2 id="confirm-title"></h2><button class="icon-button" value="cancel" aria-label="关闭" data-icon="close"></button></div><p id="confirm-description"></p><div class="modal-actions"><button class="button secondary" value="cancel">取消</button><button class="button danger" value="confirm">确认删除</button></div></form></dialog>
+    <dialog id="about-dialog" class="modal small-modal"><div class="modal-header"><h2>本地工作空间</h2><button class="icon-button" data-close="about-dialog" aria-label="关闭" data-icon="close"></button></div><p>技能和元数据保存在：</p><code id="storage-path" class="path-block"></code><p class="field-help">部署使用软链接。此服务只监听本机，Windows 浏览器可通过 localhost 访问。</p></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
